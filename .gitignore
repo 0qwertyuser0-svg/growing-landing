@@ -1,0 +1,10 @@
+# Системные и временные файлы
+.DS_Store
+Thumbs.db
+
+# Файлы редакторов и сборок
+.vscode/
+.idea/
+node_modules/
+dist/
+build/

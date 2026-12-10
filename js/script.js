@@ -526,6 +526,18 @@ function createServiceCard(service, index){
     art.appendChild(desc);
     art.appendChild(arrow);
 
+
+    ///задание 
+    const serviceKeys = ["landing", "adaptive", "interactive", "webapp"];
+    const orderBtn = document.createElement("button");
+    orderBtn.type = "button";
+    orderBtn.classList.add("button", "button-outline", "order-btn");
+    orderBtn.dataset.service = serviceKeys[index] || "landing";
+    orderBtn.textContent = "Заказать";
+    art.appendChild(orderBtn);
+
+
+
     return art;
 }
 
@@ -1309,4 +1321,25 @@ contactForm.addEventListener("submit", (event) => {
     resetValidationUI();
     formFeedbackEl.textContent = "Спасибо! Заявка проверена и отправлена локально.";
     formFeedbackEl.className = "form-feedback is-success";
+});
+
+// ==========================================
+// Лабораторная работа №13 — Связь услуг с формой (Задание 14)
+// ==========================================
+document.querySelectorAll(".order-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+        const serviceValue = button.dataset.service || "";
+        contactServiceSelect.value = serviceValue;
+
+        const chosenOption = contactServiceSelect.options[contactServiceSelect.selectedIndex];
+        const chosenText = chosenOption && chosenOption.value
+            ? chosenOption.textContent.trim()
+            : "услугу";
+
+        contactMessageInput.value = `Здравствуйте! Хочу заказать: ${chosenText}.`;
+        updateMessageCounter();
+
+        contactForm.scrollIntoView({ behavior: "smooth" });
+        contactNameInput.focus({ preventScroll: true });
+    });
 });

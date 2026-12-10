@@ -1119,3 +1119,194 @@ clearSearchBtn.addEventListener("click", () => {
   updateProjects();
   searchInput.focus();
 });
+
+
+const contactForm = document.getElementById("contact-form");
+const contactNameInput = document.getElementById("contact-name");
+const contactEmailInput = document.getElementById("contact-email");
+const contactPhoneInput = document.getElementById("contact-phone");
+const contactServiceSelect = document.getElementById("contact-service");
+const contactMessageInput = document.getElementById("contact-message");
+const contactAgreementInput = document.getElementById("contact-agreement");
+
+const nameErrorEl = document.getElementById("name-error");
+const emailErrorEl = document.getElementById("email-error");
+const phoneErrorEl = document.getElementById("phone-error");
+const serviceErrorEl = document.getElementById("service-error");
+const messageErrorEl = document.getElementById("message-error");
+const agreementErrorEl = document.getElementById("agreement-error");
+
+const messageCounterEl = document.getElementById("message-counter");
+const formFeedbackEl = document.getElementById("form-feedback");
+
+const nameRe = /^[\p{L}]+(?:[ -][\p{L}]+)*$/u;
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phoneRe = /^\+996\d{9}$/;
+
+function showResult(input, errorEl, message) {
+    errorEl.textContent = message;
+    const isInvalid = message !== "";
+    input.classList.toggle("invalid", isInvalid);
+    input.classList.toggle("valid", !isInvalid);
+    input.setAttribute("aria-invalid", String(isInvalid));
+    return !isInvalid;
+}
+
+function clearFieldVisual(input, errorEl) {
+    errorEl.textContent = "";
+    input.classList.remove("invalid", "valid");
+    input.removeAttribute("aria-invalid");
+}
+
+// Задание 08: имя (длина 2–50 после trim и nameRe)
+function validateName() {
+    const val = contactNameInput.value.trim();
+    if (val.length < 2 || val.length > 50 || !nameRe.test(val)) {
+        return showResult(
+            contactNameInput,
+            nameErrorEl,
+            "Введите имя от 2 до 50 символов (буквы, пробел или дефис)."
+        );
+    }
+    return showResult(contactNameInput, nameErrorEl, "");
+}
+
+// Задание 09: email
+function validateEmail() {
+    const val = contactEmailInput.value.trim();
+    const ok = emailRe.test(val);
+    return showResult(
+        contactEmailInput,
+        emailErrorEl,
+        ok ? "" : "Введите корректный email (например, student@example.com)."
+    );
+}
+
+// Задание 10: телефон (+996 и 9 цифр)
+function validatePhone() {
+    const cleaned = contactPhoneInput.value.trim().replace(/[\s()-]/g, "");
+    const ok = phoneRe.test(cleaned);
+    return showResult(
+        contactPhoneInput,
+        phoneErrorEl,
+        ok ? "" : "Введите номер в формате +996 (700) 123-456."
+    );
+}
+
+// Задание 12: услуга, сообщение (10–500 после trim) и согласие
+function validateService() {
+    const ok = contactServiceSelect.value.trim() !== "";
+    return showResult(
+        contactServiceSelect,
+        serviceErrorEl,
+        ok ? "" : "Выберите услугу из списка."
+    );
+}
+
+function validateMessage() {
+    const len = contactMessageInput.value.trim().length;
+    const ok = len >= 10 && len <= 500;
+    return showResult(
+        contactMessageInput,
+        messageErrorEl,
+        ok ? "" : "Сообщение должно содержать от 10 до 500 символов."
+    );
+}
+
+function validateAgreement() {
+    const ok = contactAgreementInput.checked;
+    return showResult(
+        contactAgreementInput,
+        agreementErrorEl,
+        ok ? "" : "Необходимо поставить галочку согласия."
+    );
+}
+
+// Задание 11: маска телефона +996 (XXX) XXX-XXX
+function formatKgPhoneDigits(digits) {
+    let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
+    if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
+    if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
+    return result;
+}
+
+contactPhoneInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Backspace") return;
+
+    const start = contactPhoneInput.selectionStart;
+    const end = contactPhoneInput.selectionEnd;
+    if (start === null || end === null || start !== end) return;
+
+    const charBefore = contactPhoneInput.value[start - 1];
+    if (charBefore && /[\s()-]/.test(charBefore)) {
+        const allDigits = contactPhoneInput.value.replace(/\D/g, "");
+        const national = allDigits.startsWith("996") ? allDigits.slice(3) : allDigits;
+        const shortened = national.slice(0, Math.max(0, national.length - 1));
+        event.preventDefault();
+        contactPhoneInput.value = formatKgPhoneDigits(shortened);
+    }
+});
+
+contactPhoneInput.addEventListener("input", () => {
+    const raw = contactPhoneInput.value.trim();
+    if (!raw) {
+        contactPhoneInput.value = "";
+        return;
+    }
+
+    let digits = raw.replace(/\D/g, "");
+    if (digits.startsWith("996") && (raw.startsWith("+996") || raw.startsWith("996") || digits.length > 9)) {
+        digits = digits.slice(3);
+    }
+    digits = digits.slice(0, 9);
+    contactPhoneInput.value = formatKgPhoneDigits(digits);
+});
+
+// Счётчик символов сообщения
+function updateMessageCounter() {
+    messageCounterEl.textContent = String(contactMessageInput.value.length);
+}
+
+contactMessageInput.addEventListener("input", updateMessageCounter);
+
+function resetValidationUI() {
+    clearFieldVisual(contactNameInput, nameErrorEl);
+    clearFieldVisual(contactEmailInput, emailErrorEl);
+    clearFieldVisual(contactPhoneInput, phoneErrorEl);
+    clearFieldVisual(contactServiceSelect, serviceErrorEl);
+    clearFieldVisual(contactMessageInput, messageErrorEl);
+    clearFieldVisual(contactAgreementInput, agreementErrorEl);
+    messageCounterEl.textContent = "0";
+}
+
+// Задания 07 и 13: обработчик submit
+contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const formDataObj = Object.fromEntries(new FormData(contactForm));
+    console.log("Данные формы (FormData):", formDataObj);
+
+    const a = validateName();
+    const b = validateEmail();
+    const c = validatePhone();
+    const e = validateService();
+    const f = validateMessage();
+    const g = validateAgreement();
+
+    if (!(a && b && c && e && f && g)) {
+        formFeedbackEl.textContent = "Исправьте ошибки в выделенных полях.";
+        formFeedbackEl.className = "form-feedback is-error";
+        return;
+    }
+
+    const payload = {
+        ...formDataObj,
+        phoneClean: contactPhoneInput.value.trim().replace(/[\s()-]/g, "")
+    };
+    console.log("Заявка готова к локальной обработке:", payload);
+
+    contactForm.reset();
+    resetValidationUI();
+    formFeedbackEl.textContent = "Спасибо! Заявка проверена и отправлена локально.";
+    formFeedbackEl.className = "form-feedback is-success";
+});

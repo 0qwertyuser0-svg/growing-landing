@@ -1043,3 +1043,79 @@ showMoreButton.addEventListener("click", showMore);
 
 // Начальный рендер при загрузке страницы
 updateProjects();
+
+///////////////
+//13 лабораторная 
+///////////////
+
+
+
+
+const searchInput = document.querySelector("#project-search");
+const clearSearchBtn = document.querySelector("#clear-search-btn");
+
+let query = "";
+
+// Задание 03 и 04: поиск без изменения исходного массива по title, description и technologies
+function searchProjects(projectsList, searchQuery = "") {
+  const normalized = searchQuery.trim().toLowerCase();
+  if (!normalized) {
+    return projectsList.slice();
+  }
+
+  return projectsList.filter((project) => {
+    const titleMatch = String(project.title || "").toLowerCase().includes(normalized);
+    const descMatch = String(project.description || "").toLowerCase().includes(normalized);
+    const techMatch = Array.isArray(project.technologies)
+      ? project.technologies.some((tech) =>
+          String(tech).toLowerCase().includes(normalized)
+        )
+      : false;
+
+    return titleMatch || descMatch || techMatch;
+  });
+}
+
+// Задание 05: единое обновление списка проектов
+function updateProjects() {
+  let result = searchProjects(projects, query);
+
+  if (typeof filterProjects === "function") {
+    result = filterProjects(result);
+  }
+  if (typeof filterByTechnology === "function") {
+    result = filterByTechnology(result);
+  }
+  if (typeof sortProjects === "function") {
+    result = sortProjects(result);
+  }
+
+  const visibleProjects = result.slice(0, limit);
+
+  if (typeof renderProjects === "function") {
+    renderProjects(visibleProjects);
+  }
+  if (typeof updateCounter === "function") {
+    updateCounter(result.length, visibleProjects.length);
+  }
+  if (typeof updateEmptyState === "function") {
+    updateEmptyState(result.length);
+  }
+  if (typeof showMoreBtn !== "undefined" && showMoreBtn) {
+    showMoreBtn.hidden = limit >= result.length;
+  }
+}
+
+searchInput.addEventListener("input", () => {
+  query = searchInput.value;
+  limit = 4;
+  updateProjects();
+});
+
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  query = "";
+  limit = 4;
+  updateProjects();
+  searchInput.focus();
+});

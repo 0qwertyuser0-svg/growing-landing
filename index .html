@@ -107,7 +107,15 @@
         </div>
         <p class="section-intro">Фильтруйте проекты по категории и технологии, меняйте порядок сортировки и подгружайте карточки.</p>
     </div>
-
+    <div class="search-controls">
+    <label for="project-search">Поиск по проектам</label>
+    <input
+        type="search"
+        id="project-search"
+        name="projectSearch"
+        placeholder="Название, описание или технология (например, React)...">
+    <button type="button" id="clear-search-btn" class="button button-outline">Очистить</button>
+    </div>
     <div class="portfolio-controls" aria-label="Фильтры и сортировка проектов">
         <div class="portfolio-filters" id="project-filters">
             <button type="button" class="category active" data-category="all">Все</button>

@@ -1210,7 +1210,6 @@ function formatKgPhoneDigits(digits) {
     return result;
 }
  
- 
 contactPhoneInput.addEventListener("input", () => {
     const raw = contactPhoneInput.value.trim();
     if (!raw) {
@@ -1290,8 +1289,5 @@ document.querySelectorAll(".order-btn").forEach((button) => {
  
         contactMessageInput.value = `Здравствуйте! Хочу заказать: ${chosenText}.`;
         updateMessageCounter();
- 
-        contactForm.scrollIntoView({ behavior: "smooth" });
-        contactNameInput.focus({ preventScroll: true });
     });
 });

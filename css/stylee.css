@@ -952,6 +952,59 @@ body.dark .projects-count {
     color: #d0d7e6;
 }
 
+
+
+.contact-form select {
+    border: 1px solid #57546e;
+    border-radius: .7rem;
+    padding: 1rem;
+    background: #302e49;
+    color: white;
+    outline: none;
+}
+
+.char-counter {
+    font-size: .78rem;
+    color: #b9b7ce;
+    text-align: right;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .85rem;
+    cursor: pointer;
+}
+
+.contact-form input.invalid,
+.contact-form select.invalid,
+.contact-form textarea.invalid {
+    border-color: #f87171;
+    background: #3b2632;
+}
+
+.contact-form input.valid,
+.contact-form select.valid,
+.contact-form textarea.valid {
+    border-color: #4ade80;
+}
+
+.form-feedback {
+    margin: .5rem 0 0;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.form-feedback.is-success {
+    color: #86efac;
+}
+
+.form-feedback.is-error {
+    color: #fca5a5;
+}
+
+
 /* Мобильный вид */
 @media (max-width: 48rem) {
     #projects-list.projects-grid {

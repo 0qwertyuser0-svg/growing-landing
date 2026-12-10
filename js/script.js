@@ -1210,22 +1210,6 @@ function formatKgPhoneDigits(digits) {
     return result;
 }
  
-contactPhoneInput.addEventListener("keydown", (event) => {
-    if (event.key !== "Backspace") return;
- 
-    const start = contactPhoneInput.selectionStart;
-    const end = contactPhoneInput.selectionEnd;
-    if (start === null || end === null || start !== end) return;
- 
-    const charBefore = contactPhoneInput.value[start - 1];
-    if (charBefore && /[\s()-]/.test(charBefore)) {
-        const allDigits = contactPhoneInput.value.replace(/\D/g, "");
-        const national = allDigits.startsWith("996") ? allDigits.slice(3) : allDigits;
-        const shortened = national.slice(0, Math.max(0, national.length - 1));
-        event.preventDefault();
-        contactPhoneInput.value = formatKgPhoneDigits(shortened);
-    }
-});
  
 contactPhoneInput.addEventListener("input", () => {
     const raw = contactPhoneInput.value.trim();

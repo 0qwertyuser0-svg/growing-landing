@@ -1289,5 +1289,8 @@ document.querySelectorAll(".order-btn").forEach((button) => {
  
         contactMessageInput.value = `Здравствуйте! Хочу заказать: ${chosenText}.`;
         updateMessageCounter();
+
+        contactForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        contactNameInput.focus();
     });
 });

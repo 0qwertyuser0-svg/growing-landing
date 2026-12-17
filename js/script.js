@@ -577,28 +577,33 @@ renderServices(developer.services);
 // Сайт открывается, JS подключён с defer, ошибок в консоли нет.
  
  
-// Задание 02. Находим кнопку темы
+// ==========================================
+// [ЛР14 - Задание 03] Сохранение темы в localStorage
+// ==========================================
 const themeBtn = document.querySelector(".theme-toggle");
-console.log(themeBtn);
- 
- 
-// Задание 03. Реакция на click
-themeBtn.addEventListener("click", (event) => {
-    console.log(event.type);
-    console.log(event.target);
- 
-    // Задание 04. Переключаем тему
-    document.body.classList.toggle("dark");
- 
-    // Задание 05. Иконка и aria-атрибуты
-    const isDark = document.body.classList.contains("dark");
-    themeBtn.textContent = isDark ? "☀️" : "🌒";
-    themeBtn.setAttribute("aria-pressed", String(isDark));
-    themeBtn.setAttribute(
-        "aria-label",
-        isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему"
-    );
-});
+const THEME_STORAGE_KEY = "growing_theme";
+
+function applyTheme(isDark) {
+    document.body.classList.toggle("dark", isDark);
+    if (themeBtn) {
+        themeBtn.textContent = isDark ? "☀️" : "🌒";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute(
+            "aria-label",
+            isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему"
+        );
+    }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) === "dark");
+
+if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+        const nextDark = !document.body.classList.contains("dark");
+        applyTheme(nextDark);
+        localStorage.setItem(THEME_STORAGE_KEY, nextDark ? "dark" : "light");
+    });
+}
  
  
 // Задание 06. Исследуем FAQ
@@ -706,6 +711,29 @@ prevBtn.addEventListener("click", prevSlide);
 nextBtn.addEventListener("click", nextSlide);
  
 renderSlide();
+
+// ==========================================
+// [ЛР14 - Задания 09–10] Автослайдер отзывов (5000 мс) + пауза при наведении
+// ==========================================
+const reviewsSection = document.querySelector("#reviews");
+let reviewIntervalId = null;
+
+function startSlider() {
+    if (reviewIntervalId !== null) return;
+    reviewIntervalId = setInterval(nextSlide, 5000);
+}
+
+function stopSlider() {
+    clearInterval(reviewIntervalId);
+    reviewIntervalId = null;
+}
+
+if (reviewsSection) {
+    reviewsSection.addEventListener("mouseenter", stopSlider);
+    reviewsSection.addEventListener("mouseleave", startSlider);
+}
+
+startSlider();
  
  
  
@@ -870,103 +898,75 @@ console.log("Есть ли проект с React:", hasReactProject);
 console.log("Есть ли проект с Rust:", hasRustProject);
  
  
-//
-//Задания 07–10
-//
- 
-// Задание 07. Создание DOM-карточки проекта
-function createProjectCard(project) {
-    const card = document.createElement("article");
-    card.classList.add("project-card");
- 
-    const img = document.createElement("img");
-    img.classList.add("project-card_image");
-    img.src = project.image;
-    img.alt = project.title;
- 
-    const body = document.createElement("div");
-    body.classList.add("project-card_body");
- 
-    const title = document.createElement("h3");
-    title.classList.add("project-card_title");
-    title.textContent = project.title;
- 
-    const desc = document.createElement("p");
-    desc.classList.add("project-card_desc");
-    desc.textContent = project.description;
- 
-    const techList = document.createElement("div");
-    techList.classList.add("project-card_techs");
- 
-    project.technologies.forEach((tech) => {
-        const tag = document.createElement("span");
-        tag.classList.add("tech-tag");
-        tag.textContent = tech;
-        techList.appendChild(tag);
-    });
- 
-    const meta = document.createElement("div");
-    meta.classList.add("project-card_meta");
- 
-    const rating = document.createElement("span");
-    rating.textContent = "Рейтинг: " + "★".repeat(project.rating) + "☆".repeat(5 - project.rating) + ` (${project.rating}/5)`;
- 
-    const year = document.createElement("span");
-    year.textContent = String(project.year);
- 
-    meta.appendChild(rating);
-    meta.appendChild(year);
- 
-    body.appendChild(title);
-    body.appendChild(desc);
-    body.appendChild(techList);
-    body.appendChild(meta);
- 
-    card.appendChild(img);
-    card.appendChild(body);
- 
-    return card;
+// ==========================================
+// [ЛР14 - Задание 01] Проверка JSON.stringify и JSON.parse для массива projects
+// ==========================================
+const jsonProjects = JSON.stringify(projects);
+const restoredProjects = JSON.parse(jsonProjects);
+console.log("[ЛР14] JSON projects:", typeof jsonProjects, "Восстановлено элементов:", restoredProjects.length);
+
+// ==========================================
+// [ЛР14 - Задание 06] Счётчик посещений текущей вкладки через sessionStorage
+// ==========================================
+const visitsCount = Number(sessionStorage.getItem("growing_session_visits") ?? 0) + 1;
+sessionStorage.setItem("growing_session_visits", String(visitsCount));
+const sessionVisitsEl = document.querySelector("#session-visits");
+if (sessionVisitsEl) {
+    sessionVisitsEl.textContent = `Визитов во вкладке: ${visitsCount}`;
 }
- 
-// Задание 08. Динамический вывод проектов с лимитом
-function renderProjects(projectList, limit = 4) {
-    const container = document.getElementById("projects-list");
-    container.textContent = "";
- 
-    const visibleProjects = projectList.slice(0, limit);
- 
-    visibleProjects.forEach((project) => {
-        const card = createProjectCard(project);
-        container.appendChild(card);
-    });
+
+// ==========================================
+// [ЛР14 - Задания 07–08] Избранные проекты (храним только ID)
+// ==========================================
+const FAVORITES_KEY = "growing_favorites";
+let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? "[]");
+let onlyFavorites = false;
+
+const favoritesFilterBtn = document.querySelector("#favorites-filter-btn");
+const favoritesCountEl = document.querySelector("#favorites-count");
+
+function updateFavoritesCounter() {
+    if (favoritesCountEl) {
+        favoritesCountEl.textContent = String(favorites.length);
+    }
 }
- 
-// Задание 09. Фильтрация по категории
-function filterProjects(projectList, category = "all") {
-    if (category === "all") {
+
+function toggleFavorite(projectId) {
+    if (favorites.includes(projectId)) {
+        favorites = favorites.filter((id) => id !== projectId);
+    } else {
+        favorites.push(projectId);
+    }
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    updateFavoritesCounter();
+    updateProjects();
+}
+
+function filterFavorites(items) {
+    return onlyFavorites ? items.filter((item) => favorites.includes(item.id)) : items;
+}
+
+// ==========================================
+// Вспомогательные функции фильтрации, сортировки и поиска
+// ==========================================
+function filterProjects(projectList, currentCategory = "all") {
+    if (currentCategory === "all") {
         return projectList;
     }
-    return projectList.filter((project) => project.category === category);
+    return projectList.filter((project) => project.category === currentCategory);
 }
- 
-// Задание 10. Фильтрация по технологии
-function filterByTechnology(projectList, technology = "all") {
-    if (technology === "all") {
+
+function filterByTechnology(projectList, currentTechnology = "all") {
+    if (currentTechnology === "all") {
         return projectList;
     }
-    return projectList.filter((project) => project.technologies.includes(technology));
+    return projectList.filter((project) => project.technologies.includes(currentTechnology));
 }
- 
- 
-// ==========================================
-// Лабораторная работа №12 — Задания 11–15
-// ==========================================
- 
-// Задание 11. Сортировка без изменения исходного массива
-function sortProjects(projectList, sortBy = "default") {
+
+function sortProjects(projectList, currentSortBy = "default") {
     const copy = [...projectList];
- 
-    switch (sortBy) {
+
+    switch (currentSortBy) {
         case "name-asc":
             return copy.sort((a, b) => a.title.localeCompare(b.title, "ru"));
         case "name-desc":
@@ -980,125 +980,257 @@ function sortProjects(projectList, sortBy = "default") {
             return copy;
     }
 }
- 
-// Состояние приложения (Задание 13 и Задание 15)
+
+function searchProjects(projectsList, searchQuery = "") {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) {
+        return projectsList.slice();
+    }
+
+    return projectsList.filter((project) => {
+        const titleMatch = String(project.title || "").toLowerCase().includes(normalized);
+        const descMatch = String(project.description || "").toLowerCase().includes(normalized);
+        const techMatch = Array.isArray(project.technologies)
+            ? project.technologies.some((tech) =>
+                String(tech).toLowerCase().includes(normalized)
+            )
+            : false;
+
+        return titleMatch || descMatch || techMatch;
+    });
+}
+
+// ==========================================
+// [ЛР14 - Задание 07] Карточка проекта с кнопкой добавления в избранное
+// ==========================================
+function createProjectCard(project) {
+    const card = document.createElement("article");
+    card.classList.add("project-card");
+
+    const img = document.createElement("img");
+    img.classList.add("project-card_image");
+    img.src = project.image;
+    img.alt = project.title;
+
+    const body = document.createElement("div");
+    body.classList.add("project-card_body");
+
+    const headerRow = document.createElement("div");
+    headerRow.classList.add("project-card_header");
+
+    const title = document.createElement("h3");
+    title.classList.add("project-card_title");
+    title.textContent = project.title;
+
+    const isFav = favorites.includes(project.id);
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.classList.add("fav-btn");
+    if (isFav) favBtn.classList.add("active");
+    favBtn.textContent = isFav ? "♥" : "♡";
+    favBtn.setAttribute("aria-pressed", String(isFav));
+    favBtn.setAttribute("aria-label", "Добавить в избранное");
+    favBtn.addEventListener("click", () => toggleFavorite(project.id));
+
+    headerRow.appendChild(title);
+    headerRow.appendChild(favBtn);
+
+    const desc = document.createElement("p");
+    desc.classList.add("project-card_desc");
+    desc.textContent = project.description;
+
+    const techList = document.createElement("div");
+    techList.classList.add("project-card_techs");
+
+    project.technologies.forEach((tech) => {
+        const tag = document.createElement("span");
+        tag.classList.add("tech-tag");
+        tag.textContent = tech;
+        techList.appendChild(tag);
+    });
+
+    const meta = document.createElement("div");
+    meta.classList.add("project-card_meta");
+
+    const rating = document.createElement("span");
+    rating.textContent = "Рейтинг: " + "★".repeat(project.rating) + "☆".repeat(5 - project.rating) + ` (${project.rating}/5)`;
+
+    const year = document.createElement("span");
+    year.textContent = String(project.year);
+
+    meta.appendChild(rating);
+    meta.appendChild(year);
+
+    body.appendChild(headerRow);
+    body.appendChild(desc);
+    body.appendChild(techList);
+    body.appendChild(meta);
+
+    card.appendChild(img);
+    card.appendChild(body);
+
+    return card;
+}
+
+function renderProjects(projectList, currentLimit = limit) {
+    const container = document.getElementById("projects-list");
+    container.textContent = "";
+
+    const visibleProjects = projectList.slice(0, currentLimit);
+    visibleProjects.forEach((project) => {
+        const card = createProjectCard(project);
+        container.appendChild(card);
+    });
+}
+
+// ==========================================
+// [ЛР14 - Задание 04] Сохранение и восстановление фильтров и сортировки
+// ==========================================
+const FILTERS_STORAGE_KEY = "growing_filters";
+
 let category = "all";
 let technology = "all";
 let sortBy = "default";
 let limit = 4;
 let query = "";
- 
-// Элементы управления раздела портфолио
-const categoryButtons = document.querySelectorAll("#project-filters .category");
+
+const categoryButtons = document.querySelectorAll("#project-filters .category[data-category]");
 const techSelect = document.getElementById("tech");
 const sortSelect = document.getElementById("sort");
 const countElement = document.getElementById("count");
 const emptyStateElement = document.getElementById("empty-state");
 const showMoreButton = document.getElementById("show-more");
- 
-// Задание 12. Обновление счётчика найденных и отображаемых проектов
+const searchInput = document.querySelector("#project-search");
+const clearSearchBtn = document.querySelector("#clear-search-btn");
+
+function saveFilters() {
+    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify({
+        category,
+        technology,
+        sortBy
+    }));
+}
+
+function restoreFiltersUI() {
+    const saved = JSON.parse(localStorage.getItem(FILTERS_STORAGE_KEY) ?? "{}");
+    if (saved.category) category = saved.category;
+    if (saved.technology) technology = saved.technology;
+    if (saved.sortBy) sortBy = saved.sortBy;
+
+    categoryButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.category === category);
+    });
+    if (techSelect) techSelect.value = technology;
+    if (sortSelect) sortSelect.value = sortBy;
+}
+
 function updateCounter(count) {
     const visibleCount = Math.min(count, limit);
     countElement.textContent = `Найдено: ${count} из ${projects.length} (показано ${visibleCount})`;
 }
- 
-// Задание 13. Увеличение лимита карточек
+
 function showMore() {
     limit += 4;
     updateProjects();
 }
- 
-// Задание 14. Управление Empty State и кнопкой «Показать ещё»
+
 function updateEmptyState(filteredList) {
     const isEmpty = filteredList.length === 0;
     emptyStateElement.classList.toggle("hidden", !isEmpty);
     showMoreButton.classList.toggle("hidden", limit >= filteredList.length);
 }
- 
-// Задание 15. Единая точка обновления интерфейса
+
+// [ЛР14 - Задание 08] В updateProjects() добавлен filterFavorites() до подсчёта и рендера
 function updateProjects() {
+    console.log("[debounce] перерисовка с запросом:", JSON.stringify(query), "в", Math.round(performance.now()), "мс");
     const bySearch = searchProjects(projects, query);
     const byCategory = filterProjects(bySearch, category);
     const byTech = filterByTechnology(byCategory, technology);
-    const sorted = sortProjects(byTech, sortBy);
- 
+    const byFav = filterFavorites(byTech);
+    const sorted = sortProjects(byFav, sortBy);
+
     renderProjects(sorted, limit);
     updateCounter(sorted.length);
     updateEmptyState(sorted);
 }
- 
-// Подключаем обработчики событий (без дублирования)
+
 categoryButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+        onlyFavorites = false;
+        if (favoritesFilterBtn) {
+            favoritesFilterBtn.classList.remove("active");
+            favoritesFilterBtn.setAttribute("aria-pressed", "false");
+        }
         categoryButtons.forEach((item) => item.classList.remove("active"));
         btn.classList.add("active");
- 
+
         category = btn.dataset.category;
         limit = 4;
+        saveFilters();
         updateProjects();
     });
 });
- 
+
+if (favoritesFilterBtn) {
+    favoritesFilterBtn.addEventListener("click", () => {
+        onlyFavorites = !onlyFavorites;
+        favoritesFilterBtn.classList.toggle("active", onlyFavorites);
+        favoritesFilterBtn.setAttribute("aria-pressed", String(onlyFavorites));
+        limit = 4;
+        updateProjects();
+    });
+}
+
 techSelect.addEventListener("change", () => {
     technology = techSelect.value;
     limit = 4;
+    saveFilters();
     updateProjects();
 });
- 
+
 sortSelect.addEventListener("change", () => {
     sortBy = sortSelect.value;
     limit = 4;
+    saveFilters();
     updateProjects();
 });
- 
+
 showMoreButton.addEventListener("click", showMore);
- 
-// Начальный рендер при загрузке страницы
-updateProjects();
- 
-///////////////
-//13 лабораторная 
-///////////////
- 
- 
- 
- 
-const searchInput = document.querySelector("#project-search");
-const clearSearchBtn = document.querySelector("#clear-search-btn");
- 
-// Задание 03 и 04: поиск без изменения исходного массива по title, description и technologies
-function searchProjects(projectsList, searchQuery = "") {
-  const normalized = searchQuery.trim().toLowerCase();
-  if (!normalized) {
-    return projectsList.slice();
-  }
- 
-  return projectsList.filter((project) => {
-    const titleMatch = String(project.title || "").toLowerCase().includes(normalized);
-    const descMatch = String(project.description || "").toLowerCase().includes(normalized);
-    const techMatch = Array.isArray(project.technologies)
-      ? project.technologies.some((tech) =>
-          String(tech).toLowerCase().includes(normalized)
-        )
-      : false;
- 
-    return titleMatch || descMatch || techMatch;
-  });
+
+// ==========================================
+// [ЛР14 - Задание 11] Debounce (300 мс) для поиска
+// ==========================================
+function debounce(fn, delay = 300) {
+    let timerId;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delay);
+    };
 }
- 
-searchInput.addEventListener("input", () => {
-  query = searchInput.value;
-  limit = 4;
-  updateProjects();
-});
- 
-clearSearchBtn.addEventListener("click", () => {
-  searchInput.value = "";
-  query = "";
-  limit = 4;
-  updateProjects();
-  searchInput.focus();
-});
+
+const delayedUpdateProjects = debounce(updateProjects, 300);
+
+if (searchInput) {
+    searchInput.addEventListener("input", () => {
+        query = searchInput.value;
+        limit = 4;
+        delayedUpdateProjects();
+    });
+}
+
+if (clearSearchBtn) {
+    clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        query = "";
+        limit = 4;
+        updateProjects();
+        searchInput.focus();
+    });
+}
+
+restoreFiltersUI();
+updateFavoritesCounter();
+updateProjects();
  
  
 const contactForm = document.getElementById("contact-form");
@@ -1204,7 +1336,7 @@ function validateAgreement() {
  
 // Задание 11: маска телефона +996 (XXX) XXX-XXX
 function formatKgPhoneDigits(digits) {
-    let result = digits ? ` (${digits.slice(0, 3)}` : "";
+    let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
     if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
     if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
     return result;
@@ -1218,6 +1350,12 @@ contactPhoneInput.addEventListener("input", () => {
     }
  
     let digits = raw.replace(/\D/g, "");
+
+    if (raw.startsWith("+") && "996".startsWith(digits)) {
+        contactPhoneInput.value = "+" + digits;
+        return;
+    }
+    
     if (digits.startsWith("996") && (raw.startsWith("+996") || raw.startsWith("996") || digits.length > 9)) {
         digits = digits.slice(3);
     }
@@ -1242,38 +1380,104 @@ function resetValidationUI() {
     messageCounterEl.textContent = "0";
 }
  
-// Задания 07 и 13: обработчик submit
-contactForm.addEventListener("submit", (event) => {
+// ==========================================
+// [ЛР14 - Задание 05] Черновик сообщения в localStorage
+// ==========================================
+const DRAFT_STORAGE_KEY = "growing_contact_draft";
+
+contactMessageInput.value = localStorage.getItem(DRAFT_STORAGE_KEY) ?? "";
+updateMessageCounter();
+
+contactMessageInput.addEventListener("input", () => {
+    localStorage.setItem(DRAFT_STORAGE_KEY, contactMessageInput.value);
+});
+
+// ==========================================
+// [ЛР14 - Задание 14] Состояния формы: loading / success / error
+// ==========================================
+const formStatusEl = document.querySelector("#form-status");
+const formSpinnerEl = document.querySelector("#form-spinner");
+const formStatusTextEl = document.querySelector("#form-status-text");
+const sendBtnEl = contactForm.querySelector('button[type="submit"]');
+
+function setFormState(type, message = "") {
+    if (!formStatusEl || !formStatusTextEl || !sendBtnEl) return;
+    formStatusEl.classList.remove("loading", "success", "error");
+    formStatusEl.classList.add(type);
+    formStatusEl.hidden = false;
+    if (formSpinnerEl) {
+        formSpinnerEl.hidden = type !== "loading";
+    }
+    formStatusTextEl.textContent = message;
+    sendBtnEl.disabled = type === "loading";
+}
+
+// ==========================================
+// [ЛР14 - Задание 12] Имитация отправки через Promise
+// ==========================================
+function sendForm(success = true) {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (success) {
+                resolve("Заявка успешно отправлена!");
+            } else {
+                reject(new Error("Ошибка отправки. Попробуйте ещё раз."));
+            }
+        }, 1500);
+    });
+}
+
+// Проверка сценариев then / catch / finally (Задание 12)
+// sendForm(true).then(console.log).catch((err) => console.error(err.message)).finally(() => console.log("[ЛР14] Promise (true) завершён"));
+// sendForm(false).then(console.log).catch((err) => console.error(err.message)).finally(() => console.log("[ЛР14] Promise (false) завершён"));
+
+// ==========================================
+// [ЛР14 - Задание 13] Асинхронный submit с защитой от повторной отправки
+// ==========================================
+let isSendingForm = false;
+
+contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
- 
-    const formDataObj = Object.fromEntries(new FormData(contactForm));
-    console.log("Данные формы (FormData):", formDataObj);
- 
-    const a = validateName();
-    const b = validateEmail();
-    const c = validatePhone();
-    const e = validateService();
-    const f = validateMessage();
-    const g = validateAgreement();
- 
-    if (!(a && b && c && e && f && g)) {
+    if (isSendingForm) return;
+
+    const checks = [
+        validateName(),
+        validateEmail(),
+        validatePhone(),
+        validateService(),
+        validateMessage(),
+        validateAgreement()
+    ];
+
+    if (!checks.every(Boolean)) {
         formFeedbackEl.textContent = "Исправьте ошибки в выделенных полях.";
         formFeedbackEl.className = "form-feedback is-error";
         return;
     }
- 
-    const payload = {
-        ...formDataObj,
-        phoneClean: contactPhoneInput.value.trim().replace(/[\s()-]/g, "")
-    };
-    console.log("Заявка готова к локальной обработке:", payload);
- 
-    contactForm.reset();
-    resetValidationUI();
-    formFeedbackEl.textContent = "Спасибо! Заявка проверена и отправлена локально.";
-    formFeedbackEl.className = "form-feedback is-success";
+
+    const formData = Object.fromEntries(new FormData(contactForm));
+    console.log("[ЛР14] Данные формы:", formData);
+
+    isSendingForm = true;
+    setFormState("loading", "Отправляем заявку...");
+
+    try {
+        const shouldSucceed = Math.random() > 0.3;
+        const resultMessage = await sendForm(shouldSucceed);
+
+        contactForm.reset();
+        resetValidationUI();
+        updateMessageCounter();
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+        formFeedbackEl.textContent = "";
+        setFormState("success", resultMessage);
+    } catch (err) {
+        setFormState("error", err.message);
+    } finally {
+        isSendingForm = false;
+        if (sendBtnEl) sendBtnEl.disabled = false;
+    }
 });
- 
 // ==========================================
 // Лабораторная работа №13 — Связь услуг с формой (Задание 14)
 // ==========================================

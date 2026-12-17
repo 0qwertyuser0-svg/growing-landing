@@ -1204,7 +1204,7 @@ function validateAgreement() {
  
 // Задание 11: маска телефона +996 (XXX) XXX-XXX
 function formatKgPhoneDigits(digits) {
-    let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
+    let result = digits ? ` (${digits.slice(0, 3)}` : "";
     if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
     if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
     return result;

@@ -1568,3 +1568,78 @@ body.dark .greeting-card{
         scroll-behavior: auto
     }
 }
+
+/* ==========================================
+   [ЛР14 - Задания 07, 08, 14] Стили для избранного и состояний формы
+   ========================================== */
+[hidden] {
+    display: none !important;
+}
+
+.project-card_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.fav-btn {
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--accent);
+    border-radius: 50%;
+    width: 2.2rem;
+    height: 2.2rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.fav-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .75rem 1rem;
+    border-radius: .75rem;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.status.loading {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.status.success {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.status.error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 3px solid #c7d2fe;
+    border-top-color: #7c3aed;
+    border-radius: 50%;
+    animation: lr14-spin 1s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes lr14-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

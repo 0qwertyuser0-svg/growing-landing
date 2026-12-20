@@ -23,7 +23,5 @@
 ## Запуск
 Из-за ES-модулей и запросов `fetch()` запускай проект через локальный сервер (например, **Live Server** в VS Code: ПКМ по `index.html` → *Open with Live Server*), а не напрямую через `file://`.
 
-## Демо и скриншот
-- GitHub Pages: `https://<username>.github.io/<repo>/`
-- Скриншот: добавь изображение в репозиторий (например, `images/preview.png`) и раскомментируй строку ниже:
-  <!-- ![Скриншот проекта](images/preview.png) -->
+## Демо
+- GitHub Pages:https://github.com/0qwertyuser0-svg/growing-landing

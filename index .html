@@ -6,7 +6,7 @@
     <meta name="description" content="Учебный проект Growing Landing — портфолио веб-разработчика">
     <title>Growing Landing — портфолио</title>
     <link rel="stylesheet" href="css/stylee.css">
-    <script src="js/script.js" defer></script>
+    <script type="module" src="./js/main.js"></script>
 </head>
 <body>
 <header class="header" id="top">
@@ -16,7 +16,7 @@
         <label class="burger" for="nav-toggle"
                aria-label="Открыть или закрыть меню"><span></span><span></span><span></span></label>
         <nav class="nav" aria-label="Основная навигация">
-            <a href="#">Обо мне</a><a href="#services">Услуги</a><a href="#projects">Проекты</a><a href="#contact">Контакты</a>
+            <a href="#">Обо мне</a><a href="#services">Услуги</a><a href="#projects">Проекты</a><a href="#contact">Контакты</a><a href="#blog">Blog</a>
         </nav>
         <button class="theme-toggle" type="button" id="theme-toggle" aria-pressed="false"
                 aria-label="Переключить тему">🌒
@@ -154,6 +154,12 @@
     </div>
 
     <p class="projects-count" id="count">Найдено: 0 из 0 (показано 0)</p>
+    
+
+    <div class="content-status-bar">
+    <p id="content-status" role="status" hidden></p>
+    <button id="content-retry" type="button" class="button button-outline" hidden>Повторить</button>
+    </div>
 
     <div class="projects-grid" id="projects-list"></div>
 
@@ -255,6 +261,40 @@
                 <small>Активируем с помощью функций на лекции №12.</small></div>
         </div>
     </section>
+
+    <section class="section container" id="blog">
+    <div class="section-heading">
+        <div>
+            <p class="section-label">07.5 / Blog</p>
+            <h2>Статьи и <em>материалы.</em></h2>
+        </div>
+        <p class="section-intro">Публикации, авторы и комментарии загружаются из REST API (JSONPlaceholder).</p>
+    </div>
+
+    <div class="portfolio-controls">
+        <div class="search-controls">
+            <label for="blog-search">Поиск по заголовку</label>
+            <input id="blog-search" type="search" placeholder="Введите слово из заголовка...">
+        </div>
+        <label class="select-field" for="blog-author">
+            <span>Автор</span>
+            <select id="blog-author" aria-label="Автор">
+                <option value="all">Все авторы</option>
+            </select>
+        </label>
+    </div>
+
+    <div class="content-status-bar">
+        <p id="blog-status" role="status" hidden></p>
+        <button id="blog-retry" type="button" class="button button-outline" hidden>Повторить</button>
+    </div>
+
+    <div class="blog-grid" id="blog-list"></div>
+
+    <div class="portfolio-more">
+        <button id="blog-more" type="button" class="button button-outline hidden">Показать ещё</button>
+    </div>
+</section>
  <section class="section contact-section" id="contact">
         <div class="container contact-grid">
             <div><p class="section-label">08 / Контакты</p>

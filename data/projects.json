@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "title": "Coffee House Landing",
+    "description": "Одностраничный сайт кофейни с меню, акциями и адресами точек.",
+    "category": "landing",
+    "technologies": ["HTML", "CSS"],
+    "rating": 5,
+    "year": 2025,
+    "image": "images/coffee-landing.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Issyk-Kul Travel",
+    "description": "Промо-лендинг маршрутов вокруг Иссык-Куля с интерактивными блоками.",
+    "category": "landing",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/travel-landing.jpg"
+  },
+  {
+    "id": 3,
+    "title": "FitClub Start",
+    "description": "Лендинг фитнес-клуба с расписанием тренировок и тарифами.",
+    "category": "landing",
+    "technologies": ["HTML", "CSS"],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/fitclub-landing.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Bishkek Code Camp",
+    "description": "Посадочная страница учебного курса по веб-разработке и верстке.",
+    "category": "landing",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/camp-landing.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Sneaker Vault",
+    "description": "Витрина магазина кроссовок с карточками товаров и выбором размера.",
+    "category": "shop",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/sneaker-shop.jpg"
+  },
+  {
+    "id": 6,
+    "title": "BookShelf Store",
+    "description": "Каталог книжного магазина с подборками новинок и описаниями.",
+    "category": "shop",
+    "technologies": ["HTML", "CSS"],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/books-shop.jpg"
+  },
+  {
+    "id": 7,
+    "title": "TechGear Market",
+    "description": "Магазин аксессуаров и периферии с фильтрацией и быстрым просмотром.",
+    "category": "shop",
+    "technologies": ["HTML", "CSS", "JavaScript", "React"],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/techgear-shop.jpg"
+  },
+  {
+    "id": 8,
+    "title": "GreenLeaf Tea",
+    "description": "Интернет-витрина сортов чая и посуды с адаптивной сеткой.",
+    "category": "shop",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 3,
+    "year": 2023,
+    "image": "images/tea-shop.jpg"
+  },
+  {
+    "id": 9,
+    "title": "TaskFlow Board",
+    "description": "Веб-приложение для задач со статусами, приоритетами и сохранением.",
+    "category": "app",
+    "technologies": ["HTML", "CSS", "JavaScript", "React"],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/taskflow-app.jpg"
+  },
+  {
+    "id": 10,
+    "title": "BudgetPulse",
+    "description": "Трекер личных расходов и бюджета с подсчётом категорий.",
+    "category": "app",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/budget-app.jpg"
+  },
+  {
+    "id": 11,
+    "title": "HabitTracker UI",
+    "description": "Интерфейс трекера привычек с прогрессом за неделю и месяц.",
+    "category": "app",
+    "technologies": ["HTML", "CSS", "JavaScript", "React"],
+    "rating": 4,
+    "year": 2025,
+    "image": "images/habit-app.jpg"
+  },
+  {
+    "id": 12,
+    "title": "FocusTimer",
+    "description": "Таймер фокусировки с короткими перерывами и звуковым сигналом.",
+    "category": "app",
+    "technologies": ["HTML", "CSS", "JavaScript"],
+    "rating": 3,
+    "year": 2024,
+    "image": "images/timer-app.jpg"
+  }
+]

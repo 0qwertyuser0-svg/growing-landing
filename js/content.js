@@ -40,6 +40,31 @@ function showState(type, message = "") {
         if (servicesList) servicesList.hidden = false;
     }
 }
+function renderStats(projects = []) {
+    const uniqueSkills = new Set(
+        projects.flatMap((p) => {
+            const raw = p.technologies ?? p.stack ?? p.tags ?? p.tech ?? [];
+            if (Array.isArray(raw)) return raw;
+            return String(raw)
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean);
+        })
+    );
+
+    const stats = {
+        "#stat-projects": projects.length,
+        "#stat-experience": 4,
+        "#stat-skills": uniqueSkills.size || "—",
+        "#skills-count": uniqueSkills.size || "—",
+        "#skills-count2": uniqueSkills.size || "—"
+    };
+
+    for (const [selector, value] of Object.entries(stats)) {
+        const el = document.querySelector(selector);
+        if (el) el.textContent = String(value);
+    }
+}
 
 export async function reload() {
     if (loading) return;
@@ -61,8 +86,12 @@ export async function reload() {
         ]);
 
         setProjects(projects);
+
+        
+
         setServices(services);
         setReviews(reviews);
+        renderStats(projects);
 
         if (!projects.length && !services.length && !reviews.length) {
             showState("empty");
